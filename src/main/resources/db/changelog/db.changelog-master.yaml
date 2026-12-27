@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
       file: db/changelog/changeset/notification_V001__notifications.sql
+  - include:
+      file: db/changelog/changeset/notification_V002__badges.sql

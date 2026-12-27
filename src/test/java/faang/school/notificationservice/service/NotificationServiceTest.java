@@ -39,26 +39,36 @@ class NotificationServiceTest {
 
     @Test
     void savesEvent() {
-        service.save(new NotificationEvent(NotificationType.COMMENT_LIKED, ALICE, BOB, 7L, 3L, NOW));
+        service.save(new NotificationEvent(NotificationType.COMMENT_LIKED, ALICE, BOB, 7L, 3L, null, NOW));
 
-        verify(repository).saveOnce(ALICE, BOB, "COMMENT_LIKED", 7L, 3L, NOW);
+        verify(repository).saveOnce(ALICE, BOB, "COMMENT_LIKED", 7L, 3L, null, NOW);
+    }
+
+    @Test
+    void savesBadgeWithoutActor() {
+        service.save(new NotificationEvent(NotificationType.BADGE_EARNED, ALICE, null, null, null, "Storyteller", NOW));
+
+        verify(repository).saveOnce(ALICE, null, "BADGE_EARNED", null, null, "Storyteller", NOW);
     }
 
     @Test
     void ignoresOwnActions() {
-        service.save(new NotificationEvent(NotificationType.POST_LIKED, ALICE, ALICE, 7L, null, NOW));
+        service.save(new NotificationEvent(NotificationType.POST_LIKED, ALICE, ALICE, 7L, null, null, NOW));
 
         verifyNoInteractions(repository);
     }
 
     @Test
     void refusesIncompleteEvents() {
-        assertRefused(new NotificationEvent(null, ALICE, BOB, null, null, NOW));
-        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, null, BOB, null, null, NOW));
-        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, ALICE, null, null, null, NOW));
-        assertRefused(new NotificationEvent(NotificationType.POST_LIKED, ALICE, BOB, null, null, NOW));
-        assertRefused(new NotificationEvent(NotificationType.POST_COMMENTED, ALICE, BOB, 7L, null, NOW));
-        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, ALICE, BOB, 7L, null, NOW));
+        assertRefused(new NotificationEvent(null, ALICE, BOB, null, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, null, BOB, null, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, ALICE, null, null, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.POST_LIKED, ALICE, BOB, null, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.POST_COMMENTED, ALICE, BOB, 7L, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, ALICE, BOB, 7L, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, ALICE, BOB, null, null, "Storyteller", NOW));
+        assertRefused(new NotificationEvent(NotificationType.BADGE_EARNED, ALICE, null, null, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.BADGE_EARNED, ALICE, BOB, null, null, "Storyteller", NOW));
     }
 
     @Test

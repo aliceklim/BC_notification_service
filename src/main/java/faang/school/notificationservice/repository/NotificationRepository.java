@@ -19,11 +19,13 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     /** Does nothing when the receiver already has this notification. */
     @Modifying
     @Query(nativeQuery = true, value = """
-            INSERT INTO notification (receiver_id, actor_id, type, post_id, comment_id, created_at)
-            VALUES (:receiverId, :actorId, :type, CAST(:postId AS BIGINT), CAST(:commentId AS BIGINT), :createdAt)
+            INSERT INTO notification (receiver_id, actor_id, type, post_id, comment_id, badge_title, created_at)
+            VALUES (:receiverId, CAST(:actorId AS UUID), :type, CAST(:postId AS BIGINT), CAST(:commentId AS BIGINT),
+                    CAST(:badgeTitle AS VARCHAR), :createdAt)
             ON CONFLICT DO NOTHING
             """)
-    int saveOnce(UUID receiverId, UUID actorId, String type, Long postId, Long commentId, Instant createdAt);
+    int saveOnce(UUID receiverId, UUID actorId, String type, Long postId, Long commentId, String badgeTitle,
+                 Instant createdAt);
 
     @Modifying
     @Query("""

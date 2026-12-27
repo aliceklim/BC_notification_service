@@ -40,7 +40,7 @@ public class NotificationService {
         }
         Instant createdAt = event.createdAt() == null ? Instant.now() : event.createdAt();
         repository.saveOnce(event.receiverId(), event.actorId(), event.type().name(),
-                event.postId(), event.commentId(), createdAt);
+                event.postId(), event.commentId(), event.badgeTitle(), createdAt);
     }
 
     /** Newest first. */
@@ -70,16 +70,18 @@ public class NotificationService {
 
     private static void validate(NotificationEvent event) {
         NotificationType type = event.type();
-        if (type == null || event.receiverId() == null || event.actorId() == null
+        if (type == null || event.receiverId() == null
+                || type.isCausedBySomeone() != (event.actorId() != null)
                 || type.isAboutPost() != (event.postId() != null)
-                || type.isAboutComment() != (event.commentId() != null)) {
+                || type.isAboutComment() != (event.commentId() != null)
+                || type.isAboutBadge() != (event.badgeTitle() != null)) {
             throw new InvalidEventException("Incomplete event: " + event);
         }
     }
 
     private static NotificationDto toDto(Notification notification) {
         return new NotificationDto(notification.getId(), notification.getType(), notification.getActorId(),
-                notification.getPostId(), notification.getCommentId(), notification.getCreatedAt(),
-                notification.getReadAt() != null);
+                notification.getPostId(), notification.getCommentId(), notification.getBadgeTitle(),
+                notification.getCreatedAt(), notification.getReadAt() != null);
     }
 }

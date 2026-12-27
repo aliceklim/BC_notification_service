@@ -28,7 +28,7 @@ public class Notification {
 
     private UUID receiverId;
 
-    /** The person who did something. */
+    /** The person who did something. Empty for badges. */
     private UUID actorId;
 
     @Enumerated(EnumType.STRING)
@@ -37,6 +37,8 @@ public class Notification {
     private Long postId;
 
     private Long commentId;
+
+    private String badgeTitle;
 
     private Instant createdAt;
 

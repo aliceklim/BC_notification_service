@@ -10,6 +10,7 @@ public record NotificationDto(long id,
                               UUID actorId,
                               Long postId,
                               Long commentId,
+                              String badgeTitle,
                               Instant createdAt,
                               boolean read) {
 }

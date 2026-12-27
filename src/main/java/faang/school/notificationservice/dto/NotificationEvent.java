@@ -5,11 +5,12 @@ import faang.school.notificationservice.entity.NotificationType;
 import java.time.Instant;
 import java.util.UUID;
 
-/** What other services send through Kafka when someone does something that another person should hear about. */
+/** What other services send through Kafka when a person should hear about something. */
 public record NotificationEvent(NotificationType type,
                                 UUID receiverId,
                                 UUID actorId,
                                 Long postId,
                                 Long commentId,
+                                String badgeTitle,
                                 Instant createdAt) {
 }
