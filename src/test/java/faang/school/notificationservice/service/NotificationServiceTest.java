@@ -1,0 +1,78 @@
+package faang.school.notificationservice.service;
+
+import faang.school.notificationservice.dto.NotificationEvent;
+import faang.school.notificationservice.entity.NotificationType;
+import faang.school.notificationservice.exception.InvalidEventException;
+import faang.school.notificationservice.repository.NotificationRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
+@ExtendWith(MockitoExtension.class)
+class NotificationServiceTest {
+    private static final UUID ALICE = new UUID(0L, 1L);
+    private static final UUID BOB = new UUID(0L, 2L);
+    private static final Instant NOW = Instant.parse("2026-12-27T10:00:00Z");
+
+    @Mock
+    private NotificationRepository repository;
+    private NotificationService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new NotificationService(repository, 90);
+    }
+
+    @Test
+    void savesEvent() {
+        service.save(new NotificationEvent(NotificationType.COMMENT_LIKED, ALICE, BOB, 7L, 3L, NOW));
+
+        verify(repository).saveOnce(ALICE, BOB, "COMMENT_LIKED", 7L, 3L, NOW);
+    }
+
+    @Test
+    void ignoresOwnActions() {
+        service.save(new NotificationEvent(NotificationType.POST_LIKED, ALICE, ALICE, 7L, null, NOW));
+
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void refusesIncompleteEvents() {
+        assertRefused(new NotificationEvent(null, ALICE, BOB, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, null, BOB, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, ALICE, null, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.POST_LIKED, ALICE, BOB, null, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.POST_COMMENTED, ALICE, BOB, 7L, null, NOW));
+        assertRefused(new NotificationEvent(NotificationType.FOLLOWED, ALICE, BOB, 7L, null, NOW));
+    }
+
+    @Test
+    void deletesAfter90Days() {
+        service.deleteOld();
+
+        ArgumentCaptor<Instant> before = ArgumentCaptor.forClass(Instant.class);
+        verify(repository).deleteOlderThan(before.capture());
+        assertThat(before.getValue()).isCloseTo(Instant.now().minus(Duration.ofDays(90)),
+                within(1, ChronoUnit.MINUTES));
+    }
+
+    private void assertRefused(NotificationEvent event) {
+        assertThatThrownBy(() -> service.save(event)).isInstanceOf(InvalidEventException.class);
+        verifyNoInteractions(repository);
+    }
+}
