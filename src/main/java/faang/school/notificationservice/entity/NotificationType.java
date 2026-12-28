@@ -11,6 +11,9 @@ public enum NotificationType {
     POST_COMMENTED(true, true, true, false),
     FOLLOWED(true, false, false, false),
     RECOMMENDED(true, false, false, false),
+    MENTORSHIP_REQUESTED(true, false, false, false),
+    MENTORSHIP_ACCEPTED(true, false, false, false),
+    MENTORSHIP_DECLINED(true, false, false, false),
     BADGE_EARNED(false, false, false, true);
 
     private final boolean causedBySomeone;
