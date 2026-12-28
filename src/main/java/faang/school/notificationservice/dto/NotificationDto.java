@@ -11,6 +11,8 @@ public record NotificationDto(long id,
                               Long postId,
                               Long commentId,
                               String badgeTitle,
+                              Long albumId,
+                              String albumTitle,
                               Instant createdAt,
                               boolean read) {
 }

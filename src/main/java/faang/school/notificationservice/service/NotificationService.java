@@ -40,7 +40,8 @@ public class NotificationService {
         }
         Instant createdAt = event.createdAt() == null ? Instant.now() : event.createdAt();
         repository.saveOnce(event.receiverId(), event.actorId(), event.type().name(),
-                event.postId(), event.commentId(), event.badgeTitle(), createdAt);
+                event.postId(), event.commentId(), event.badgeTitle(), event.albumId(), event.albumTitle(),
+                createdAt);
     }
 
     /** Newest first. */
@@ -74,7 +75,9 @@ public class NotificationService {
                 || type.isCausedBySomeone() != (event.actorId() != null)
                 || type.isAboutPost() != (event.postId() != null)
                 || type.isAboutComment() != (event.commentId() != null)
-                || type.isAboutBadge() != (event.badgeTitle() != null)) {
+                || type.isAboutBadge() != (event.badgeTitle() != null)
+                || type.isAboutAlbum() != (event.albumId() != null)
+                || type.isAboutAlbum() != (event.albumTitle() != null)) {
             throw new InvalidEventException("Incomplete event: " + event);
         }
     }
@@ -82,6 +85,7 @@ public class NotificationService {
     private static NotificationDto toDto(Notification notification) {
         return new NotificationDto(notification.getId(), notification.getType(), notification.getActorId(),
                 notification.getPostId(), notification.getCommentId(), notification.getBadgeTitle(),
+                notification.getAlbumId(), notification.getAlbumTitle(),
                 notification.getCreatedAt(), notification.getReadAt() != null);
     }
 }

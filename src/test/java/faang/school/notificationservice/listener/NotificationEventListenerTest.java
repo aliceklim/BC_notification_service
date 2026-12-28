@@ -29,7 +29,7 @@ class NotificationEventListenerTest {
                  "createdAt":"2026-12-27T10:00:00Z","somethingNew":true}""");
 
         verify(service).save(new NotificationEvent(NotificationType.POST_LIKED, new UUID(0L, 1L), new UUID(0L, 2L),
-                7L, null, null, Instant.parse("2026-12-27T10:00:00Z")));
+                7L, null, null, null, null, Instant.parse("2026-12-27T10:00:00Z")));
     }
 
     @Test

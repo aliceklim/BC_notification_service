@@ -40,6 +40,11 @@ public class Notification {
 
     private String badgeTitle;
 
+    private Long albumId;
+
+    /** As it was at that moment. */
+    private String albumTitle;
+
     private Instant createdAt;
 
     /** Empty until the receiver has seen it. */

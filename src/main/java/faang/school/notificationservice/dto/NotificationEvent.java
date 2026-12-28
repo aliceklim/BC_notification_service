@@ -12,5 +12,7 @@ public record NotificationEvent(NotificationType type,
                                 Long postId,
                                 Long commentId,
                                 String badgeTitle,
+                                Long albumId,
+                                String albumTitle,
                                 Instant createdAt) {
 }
